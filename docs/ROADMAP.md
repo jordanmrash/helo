@@ -1,21 +1,23 @@
 # Roadmap: proposed work, not shipped capability
 
-## Reproducible initialization
+## Done since the first public tree
 
-Provide a complete schema initializer/migration contract for the lean workflow and isolate every example by construction. Acceptance: a fresh temporary database supports the documented APIs without test-only schema patches, with rollback and refusal tests.
+- Complete schema from `initialize()`, with no test-only patches.
+- Receipt authentication: HMAC-SHA256 with rotation and Ed25519 with pinned keys, with a tampered-receipt test.
+- Database path and permission refusal; Windows key-protection and ACL provisioning scripts.
 
 ## Stronger negative tests
 
-Add malformed receipts, hash inconsistency, ambiguous retrieval, transaction rollback and boundary-path cases. Acceptance: named positive and negative results in a machine-readable report, reproducible on Windows and Ubuntu.
+Ambiguous retrieval, transaction rollback and boundary-path cases. Acceptance: named positive and negative results in a machine-readable report, reproducible on Windows and Ubuntu.
 
-## Trusted identity and outcome boundary
+## Independent outcome verification
 
-Design and independently test an authenticated gateway and business-outcome verifier. Acceptance: forged identity labels and self-reported success are rejected at the actual integration boundary. Production activation is not enabled by changing a label or bypassing the default-path guard.
+Design and test a verifier that judges the business outcome separately from the receipt producer. Acceptance: self-reported success from a valid key holder is not enough to keep or promote a lesson. Production activation is not enabled by changing a label or bypassing the default-path guard.
 
 ## Operational packaging
 
-Only after the trust boundary is established, document a clean deployment route with sanitized configuration templates and independent install evidence. Acceptance: a fresh authorized deployment, negative tests and authentic receipts tied to exact revisions.
+Only after outcome verification exists: a clean deployment route with sanitized configuration templates and independent install evidence, tied to exact revisions.
 
 ## Public quality
 
-Maintain runnable examples, source-linked API documentation, honest evidence limits and publication checks. AoR is the depth benchmark, not a source of private memories or inherited certification.
+Keep runnable examples, source-linked API documentation, honest evidence limits and publication checks current.

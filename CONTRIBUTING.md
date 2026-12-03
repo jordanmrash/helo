@@ -1,11 +1,22 @@
-# Contributing
+# Contributing to Helo
 
-Keep the project lean: one SQLite store, exact retrieval, evidence-first lesson recording, and no copied ACL/AoR data.
+Helo is a small reference implementation. Contributions should keep it small, exact and honest about its limits.
 
-Before proposing a change:
-1. Run the synthetic test.
-2. Add a focused regression test for changed behavior.
-3. Check the diff for credentials, identities, absolute paths and operational records.
-4. Describe what was tested and what remains unverified.
+## Local validation
 
-Do not submit real customer, employee, tenant, or operational data.
+```sh
+pip install .
+python scripts/release_check.py
+```
+
+A change to recording, retrieval, feedback or receipt authentication needs both an accepted and a refused synthetic case in `tests/`. Keep test data in temporary directories; never point a test at a real database.
+
+## Pull requests
+
+Describe the problem, the changed files, the command you ran and what it printed. Pull requests to `main` need passing checks and signed commits. Do not describe a synthetic pass as live or production evidence.
+
+## Public data
+
+Use fictional fixtures only. Keep databases, keys, conversations, operation records, tenant settings and machine-specific paths out of the repository. The release gate checks selected patterns only; review your diff yourself.
+
+See [security](SECURITY.md) for reporting vulnerabilities.

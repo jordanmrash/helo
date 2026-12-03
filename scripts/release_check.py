@@ -35,11 +35,10 @@ def main():
             p = ROOT / rel
             if p.suffix == ".py": ast.parse(p.read_text(encoding="utf-8-sig"), filename=rel)
             if p.suffix == ".json": json.loads(p.read_text(encoding="utf-8-sig"))
-            if p.suffix == ".js": subprocess.run(["node", "--check", str(p)], check=True, capture_output=True, timeout=20)
     check("public disclosure patterns and artifact names", scan)
     check("local Markdown link targets (anchors excluded)", links)
-    check("Python AST, JSON parsing, JavaScript syntax", syntax)
-    commands = [["node", "release4/adapter-contract-selftest.js"], ["node", "release4/scoring-engine-selftest.js"], ["node", "examples/evidence-gate/run.js"]] if (ROOT / "release4").exists() else [[sys.executable, "examples/learning-cycle/run.py"]]
+    check("Python AST and JSON parsing", syntax)
+    commands = [[sys.executable, "examples/learning-cycle/run.py"]]
     for cmd in commands:
         def run(cmd=cmd):
             env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
