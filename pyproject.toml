@@ -5,8 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "helo-memory-reference"
 version = "0.2.0"
+description = "Isolated, evidence-gated memory and procedural-lessons reference implementation (Python/SQLite)."
+readme = "README.md"
+license = {text = "MIT"}
 requires-python = ">=3.11"
 dependencies = ["cryptography>=44,<47"]
+
+[project.urls]
+Repository = "https://github.com/jordanmrash/helo"
+
+[tool.setuptools]
+package-dir = {"" = "memory"}
+py-modules = ["helo_memory", "exact_retrieval", "lean_workflow", "receipt_auth"]
 
 [tool.bandit]
 exclude_dirs = ["tests"]

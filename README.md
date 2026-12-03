@@ -1,22 +1,75 @@
 # Helo
 
-A lean, evidence-gated memory and procedural-lessons reference implementation for a Microsoft 365 declarative agent. This repository publishes sanitized, reusable components and synthetic tests, not the internal runtime, tenant configuration, or operational data.
+[![security](https://github.com/jordanmrash/helo/actions/workflows/security.yml/badge.svg)](https://github.com/jordanmrash/helo/actions/workflows/security.yml) [![Public source and synthetic gate](https://github.com/jordanmrash/helo/actions/workflows/public-depth.yml/badge.svg)](https://github.com/jordanmrash/helo/actions/workflows/public-depth.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**An isolated memory and procedural-lessons reference implementation that makes agent learning inspectable, bounded and reversible.** This public repository contains reusable Python/SQLite components and synthetic regression tests. It is not a complete installable Microsoft 365 agent or a production memory service.
+
+## See the learning boundary first
+
+```sh
+pip install .            # one dependency: cryptography, for Ed25519 receipts
+python examples/learning-cycle/run.py
+```
+
+```text
+SYNTHETIC ONLY: temporary stores and fixture receipts; no live caller.
+PASS isolated write, retrieval, duplicate rejection, foreign identity rejection, feedback, suspension, replay rejection
+PASS temporary seed remains blank; non-test writes blocked
+PASS Ed25519 separation, tamper rejection, and HMAC key rotation
+```
+
+In about a second, against temporary databases only, the runner:
+
+1. refuses a lesson whose evidence receipt was altered after signing;
+2. records a lesson backed by two authenticated receipts and finds it again by its exact six-field key;
+3. refuses the same lesson twice, and refuses a receipt issued for another agent;
+4. records two failed applications, suspends the lesson, and stops returning it;
+5. refuses a replayed feedback operation;
+6. verifies Ed25519 signatures and HMAC key rotation.
+
+The first block needs only the Python 3.11 standard library; without `cryptography` the signature check is reported as skipped.
+
+## Why this exists
+
+A lesson that is easy to remember but impossible to verify can make an agent less reliable. Helo separates an exact applicability key, authenticated evidence, the stored lesson and application feedback, and it keeps its records separate from any other agent's history. Learning is reversible: two verified failures withdraw a lesson.
 
 ## What is included
-- SQLite schema and Helo-only isolation checks.
-- Exact structured lesson retrieval.
-- Transactional learning and feedback reference logic.
-- Synthetic isolated regression test.
+
+- SQLite store with Helo-only identity constraints, evidence-reference triggers, and refusal of symbolic links, reparse points and permissive file modes.
+- Exact, read-only lesson retrieval over six fields; no fuzzy or semantic fallback.
+- Transactional lesson recording and feedback with duplicate, foreign-identity and replay refusal.
+- Receipt authentication: HMAC-SHA256 with key rotation, or Ed25519 against pinned public keys.
+- Windows provisioning scripts for a DPAPI-protected key file and NTFS ACLs.
 
 ## What is not included
-- Live agent manifests, tenant endpoints, private connection settings, user data, operation logs, local paths, production databases, or ACL/AoR memory corpora.
-- Production authentication: live autonomous lesson activation remains disabled until independently verified caller attribution and task outcomes exist.
 
-## Local synthetic test
-Run `python tests/test_lean_workflow.py` from a working environment where the `memory` folder is on PYTHONPATH. The test uses temporary files and must never import a production database.
+Live agent manifests, tenant endpoints, connection settings, user data, operation logs, production databases, or any other project's memory corpus. Production lesson activation stays disabled until independently verified task outcomes exist: an authenticated receipt proves who produced it, not that the task succeeded.
 
-## Design principles
-One SQLite store, exact matching, evidence-first promotion, duplicate and replay rejection, bounded recall, feedback-based suspension, and no inherited ACL/AoR memories.
+## Start here
 
-## Status
-Reference source only. Published-agent tools and deployment are managed separately. This repository is not a production-ready authenticated MCP server.
+- [Getting started](docs/GETTING_STARTED.md): clean-checkout commands and prerequisites.
+- [Architecture](docs/ARCHITECTURE.md): storage, retrieval, recording, feedback and trust boundaries.
+- [API and data contracts](docs/API_REFERENCE.md): functions, fields and rejection codes.
+- [Learning lifecycle](docs/LEARNING_LIFECYCLE.md): the synthetic scenario and state changes.
+- [Evidence and limitations](docs/EVIDENCE_AND_LIMITATIONS.md): reproducible tests and production blockers.
+- [Troubleshooting](docs/TROUBLESHOOTING.md), [roadmap](docs/ROADMAP.md) and [release checks](docs/RELEASE_CHECKS.md).
+
+## Repository map
+
+`memory/helo_memory.py` defines the store and its path and permission checks. `memory/exact_retrieval.py` performs read-only exact lookup. `memory/lean_workflow.py` records lessons and feedback. `memory/receipt_auth.py` authenticates receipts. `tests/` holds the two regression suites, `examples/learning-cycle/` the one-command runner, and `scripts/` the release gate and Windows provisioning scripts.
+
+## Validation
+
+```sh
+python scripts/release_check.py
+```
+
+The gate parses Python, checks local documentation links and selected disclosure patterns, and runs both regression suites. CI runs it on Windows and Ubuntu; a separate workflow runs the tests with Bandit, Gitleaks and CodeQL.
+
+## Relationship to ACL and AoR
+
+Helo focuses on isolated exact memory and procedural lessons. [Agent Construct Lab](https://github.com/jordanmrash/agent-construct-lab) focuses on construct and adapter evidence. [Agent of Record](https://github.com/jordanmrash/agent-of-record) is the broader operating-foundation reference. They are separate projects with separate runtimes, and Helo inherits neither their memories nor their operational status.
+
+## Contributing and license
+
+Use synthetic data and preserve unresolved limitations. See [contribution guidance](CONTRIBUTING.md), [security](SECURITY.md) and [change history](CHANGELOG.md). Released under the [MIT license](LICENSE).

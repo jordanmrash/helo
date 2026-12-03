@@ -1,9 +1,25 @@
-# Architecture
+# Architecture and trust boundaries
 
-Helo is designed to reuse Microsoft 365 native capabilities rather than duplicating them. Its memory component uses SQLite and three conceptual operations: find applicable lessons, record validated lessons, and record application feedback.
+## Storage
 
-The public reference includes a synthetic learning cycle. It does not contain tenant authentication configuration or production operational data.
+One SQLite file per agent. The initializer creates identity, memories, lessons, evidence and an exact lesson index. Check constraints pin every row to Helo, and insert triggers refuse memories or lessons whose evidence reference is not Helo-issued. The opener refuses symbolic links and reparse points, opens readers in read-only query mode, and on POSIX enforces mode 0600. These are storage constraints; on Windows they need NTFS ACLs and volume encryption alongside them (see [security](../SECURITY.md)).
 
-The design draws on general lessons from ACL and AoR about verification, bounded execution, and isolation, but contains no ACL/AoR historical memory or lesson records.
+## Exact retrieval
 
-Live production learning must remain fail closed until trusted caller identity and independently verified task outcomes are available.
+The retrieval module accepts six exact fields and opens SQLite read-only. It joins the lesson index, active lessons and evidence, filters for Helo records with the expected source and outcome labels, recomputes the evidence payload hash, and returns a lesson only when exactly one valid row matches. No fuzzy or semantic fallback is supplied.
+
+## Receipt authentication
+
+Every receipt is authenticated before it is used: HMAC-SHA256 with rotatable keys, or Ed25519 against pinned public keys. A receipt altered after signing, signed with an unknown key or signed with too short a key is refused. Authentication proves who produced a receipt, not that the reported task succeeded.
+
+## Lesson recording
+
+The workflow validates request shape, refuses its default database for writes, authenticates both receipts, then in one immediate transaction records the evidence, the lesson and its exact applicability index, checking database identity and active duplicates first and reading the lesson back before commit.
+
+## Feedback
+
+Feedback authenticates its receipt, checks the operation id, and inserts into an operation log keyed by that id, so a replay is refused. Each verified failure increments the failure count; at two the lesson is suspended and exact retrieval stops returning it. The outcome label is taken from the authenticated receipt, not independently evaluated.
+
+## Host boundary
+
+Microsoft 365 host tools, deployment manifests, live receipts and operational databases are not packaged here. A production integration still needs an independent outcome verifier. The public tests exercise reference logic only.
