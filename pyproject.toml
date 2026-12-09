@@ -9,7 +9,7 @@ description = "Isolated, evidence-gated memory and procedural-lessons reference 
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.11"
-dependencies = ["cryptography>=44,<47"]
+dependencies = ["cryptography>=44,<52"]
 
 [project.urls]
 Repository = "https://github.com/jordanmrash/helo"
