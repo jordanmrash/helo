@@ -1,0 +1,39 @@
+name: front door tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions: {}
+jobs:
+  frontdoor:
+    name: "front door (${{ matrix.os }}, Node ${{ matrix.node }})"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ["22", "24"]
+    env:
+      # Fail, instead of skipping, if the runner has no non-loopback address to test the bind against.
+      HELO_REQUIRE_NONLOOPBACK: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Show the Node version
+        shell: bash
+        run: node --version
+      - name: Check the syntax of the front door and its tests
+        shell: bash
+        run: |
+          node --check frontdoor/frontdoor.mjs
+          node --check frontdoor/tests/frontdoor.test.mjs
+      - name: Run the front door tests
+        shell: bash
+        run: node --test --test-reporter=spec frontdoor/tests/frontdoor.test.mjs

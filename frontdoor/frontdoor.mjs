@@ -6,6 +6,8 @@
 //     headers against the body, so a dropped header made the bridge answer 400.
 // On a 4xx/5xx the log keeps header names, the protocol version and the first 400 characters
 // of both bodies. The secret is never logged (it appears only in the URL path, which is not logged).
+// A request body over 1 MiB is answered with 413 and never forwarded. The rest of the upload is discarded
+// (not buffered) and the connection is closed; a client that keeps sending past 2 MiB is disconnected.
 // Usage: node frontdoor.mjs <listenPort> <upstreamPort> <secretFile> <logFile>
 import http from 'node:http';
 import { readFileSync, appendFileSync } from 'node:fs';
@@ -32,7 +34,15 @@ const server = http.createServer((req, res) => {
     req.resume(); return notFound(res);
   }
   const chunks = []; let n = 0; let aborted = false;
-  req.on('data', c => { n += c.length; if (n > MAX_BODY) { aborted = true; res.writeHead(413); res.end(); req.destroy(); } else chunks.push(c); });
+  req.on('data', c => {
+    n += c.length;
+    if (aborted) { if (n > 2 * MAX_BODY) req.destroy(); return; }
+    if (n > MAX_BODY) {
+      // Answer 413 at once and discard the rest of the upload instead of destroying the socket,
+      // which could drop the 413 before a client still sending its body had read it.
+      aborted = true; chunks.length = 0; res.writeHead(413, { connection: 'close' }); res.end();
+    } else chunks.push(c);
+  });
   req.on('end', () => {
     if (aborted) return;
     const body = Buffer.concat(chunks);

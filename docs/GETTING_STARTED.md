@@ -28,6 +28,8 @@ The Ed25519 tests need the `cryptography` package (`pip install .`) and are repo
 
 `tests/test_release_check.py` tests the release gate's workflow rule by running the gate inside throwaway repositories; it needs `git` on the path.
 
+The front door has its own tests, which need Node 22 or newer instead of Python: `node --test --test-reporter=spec frontdoor/tests/frontdoor.test.mjs`.
+
 Test wording about production refers to the isolated test guard, not inspection of an actual production database.
 
 ## Measuring coverage

@@ -58,7 +58,7 @@ Live agent manifests, tenant endpoints, connection settings, user data, operatio
 
 ## Repository map
 
-`memory/helo_memory.py` defines the store and its path and permission checks. `memory/exact_retrieval.py` performs read-only exact lookup. `memory/lean_workflow.py` records lessons and feedback. `memory/receipt_auth.py` authenticates receipts. `tests/` holds the `unittest` suites (lesson workflow, receipt authentication, and the release gate's workflow rule) and their shared fixtures, `examples/learning-cycle/` the one-command runner, `scripts/` the release gate and Windows provisioning scripts, and `frontdoor/` the optional front door.
+`memory/helo_memory.py` defines the store and its path and permission checks. `memory/exact_retrieval.py` performs read-only exact lookup. `memory/lean_workflow.py` records lessons and feedback. `memory/receipt_auth.py` authenticates receipts. `tests/` holds the `unittest` suites (lesson workflow, receipt authentication, and the release gate's workflow rule) and their shared fixtures, `examples/learning-cycle/` the one-command runner, `scripts/` the release gate and Windows provisioning scripts, and `frontdoor/` the optional front door and its Node tests.
 
 ## Validation
 
@@ -66,7 +66,7 @@ Live agent manifests, tenant endpoints, connection settings, user data, operatio
 python scripts/release_check.py
 ```
 
-The gate parses Python, checks local documentation links and selected disclosure patterns, and runs the lesson-cycle and receipt-authentication tests. CI runs it on Windows and Ubuntu; a test matrix runs all tests under branch coverage on Python 3.11, 3.12 and 3.13 on both systems, including a run with the oldest supported `cryptography` and a run with none; a separate workflow runs the tests under unittest and under pytest with Bandit, Gitleaks and CodeQL. Run every test locally with `python -m unittest discover -s tests -v`.
+The gate parses Python, checks local documentation links and selected disclosure patterns, and runs the lesson-cycle and receipt-authentication tests. CI runs it on Windows and Ubuntu; a test matrix runs all tests under branch coverage on Python 3.11, 3.12 and 3.13 on both systems, including a run with the oldest supported `cryptography` and a run with none; a separate workflow runs the tests under unittest and under pytest with Bandit, Gitleaks and CodeQL; a front-door workflow runs the Node tests for `frontdoor/` on Node 22 and 24 on both systems. Run every test locally with `python -m unittest discover -s tests -v`.
 
 ## Compatibility
 
