@@ -26,7 +26,7 @@ A successful verification shows that GitHub's attestation service recorded each 
 ## What is not done
 
 - **Nothing is published to PyPI.** When this was checked on 2026-12-12, `helo-memory-reference` and `helo-memory` returned 404 on PyPI's public JSON API and `helo` was taken by an unrelated project. Not being found is not a reservation, so check again before relying on it. Publishing would need a PyPI account with two-factor authentication, a trusted-publisher entry for this repository and `release.yml`, a publish job with `id-token: write`, and a dry run on TestPyPI first. None of that exists yet.
-- **The attestation and release steps have not run yet.** The `build` job's checks run on every pull request through `package.yml`; the first run of `publish` will be the first tag pushed after this workflow was added. Releases up to v0.3.0 were created by hand and carry no files and no provenance.
+- **The attestation and release steps have run once.** The first real run was the `v0.4.0` tag on 2026-12-13: the `build` and `publish` jobs both succeeded, `gh attestation verify` succeeded for the wheel and for the source distribution, and a copy of the wheel with one bit changed was refused. That is one run, started by the maintainer, on one tag. The `build` job's checks also run on every pull request through `package.yml`. Releases up to v0.3.0 were created by hand and carry no files and no provenance.
 - **Build tools are not pinned.** `build`, `twine`, `trove-classifiers` and setuptools are installed at their latest versions. The attestation records the workflow run, not those versions.
 - **Builds are not checked for reproducibility.** Two builds of the same commit are not compared.
 - **There is no software bill of materials.**
