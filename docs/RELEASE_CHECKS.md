@@ -18,9 +18,9 @@ A green result is a statement about those checks, not proof that every disclosur
 
 ## CI
 
-Three workflows run on pull requests and pushes to `main`; CodeQL also runs weekly. Each denies all token permissions by default and each job asks only for what it needs: `contents: read` for the gate and the regression, plus `pull-requests: read` for the secret scan and `security-events: write` for CodeQL. Checkouts do not persist the token. Actions are pinned to commit hashes; Dependabot proposes updates weekly, with the action updates grouped into one pull request.
+Four workflows run on pull requests and pushes to `main`; CodeQL also runs weekly. Each denies all token permissions by default and each job asks only for what it needs: `contents: read` for the gate, the regression and the test matrix, plus `pull-requests: read` for the secret scan and `security-events: write` for CodeQL. Checkouts do not persist the token. Actions are pinned to commit hashes; Dependabot proposes updates weekly, with the action updates grouped into one pull request.
 
-`public-depth.yml` runs this gate on Windows and Ubuntu. `security.yml` runs the regression with Bandit, Gitleaks and a generated-artifact check; `codeql.yml` adds CodeQL. Inspect the pull request checks for actual results; a workflow file is not evidence that it passed. Live platform tests and outcome verification are outside CI.
+`public-depth.yml` runs this gate on Windows and Ubuntu. `security.yml` runs the regression with Bandit, Gitleaks and a generated-artifact check; `codeql.yml` adds CodeQL. `tests.yml` runs the unit tests under branch coverage on Python 3.11, 3.12 and 3.13, on Ubuntu and on Windows, and adds two jobs: one installs the oldest `cryptography` the package declares (44), the other installs no `cryptography` at all, which is the standard-library-only path. Each matrix job writes its coverage table to the job summary and fails if total coverage is below the threshold in `pyproject.toml`. Coverage is measured by coverage.py inside the job; no external coverage service is used. Inspect the pull request checks for actual results; a workflow file is not evidence that it passed. Live platform tests and outcome verification are outside CI.
 
 ## Not configured
 

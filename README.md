@@ -66,7 +66,7 @@ Live agent manifests, tenant endpoints, connection settings, user data, operatio
 python scripts/release_check.py
 ```
 
-The gate parses Python, checks local documentation links and selected disclosure patterns, and runs the lesson-cycle and receipt-authentication tests. CI runs it on Windows and Ubuntu; a separate workflow runs all tests, under unittest and under pytest, with Bandit, Gitleaks and CodeQL. Run every test locally with `python -m unittest discover -s tests -v`.
+The gate parses Python, checks local documentation links and selected disclosure patterns, and runs the lesson-cycle and receipt-authentication tests. CI runs it on Windows and Ubuntu; a test matrix runs all tests under branch coverage on Python 3.11, 3.12 and 3.13 on both systems, including a run with the oldest supported `cryptography` and a run with none; a separate workflow runs the tests under unittest and under pytest with Bandit, Gitleaks and CodeQL. Run every test locally with `python -m unittest discover -s tests -v`.
 
 ## Compatibility
 
