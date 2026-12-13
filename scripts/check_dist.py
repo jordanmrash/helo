@@ -31,6 +31,8 @@ SDIST_REQUIRED = (
     "pyproject.toml",
     "CHANGELOG.md",
     "SECURITY.md",
+    "docs/API_REFERENCE.md",
+    "docs/README.md",
     "docs/THREAT_MODEL.md",
     "examples/learning-cycle/run.py",
     "frontdoor/frontdoor.mjs",
@@ -41,6 +43,9 @@ SDIST_REQUIRED = (
     "tests/test_lean_workflow.py",
     "tests/test_security_controls.py",
     "tests/test_release_check.py",
+    "tests/test_api_reference.py",
+    "tests/test_documentation_rules.py",
+    "tests/test_packaging_tools.py",
     ".github/workflows/security.yml",
 )
 

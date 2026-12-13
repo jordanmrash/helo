@@ -22,4 +22,6 @@ Use fictional fixtures only. Keep databases, keys, conversations, operation reco
 
 Packaging changes (`pyproject.toml`, `MANIFEST.in`) are checked in CI: the package workflow builds the source distribution and the wheel and runs `scripts/check_dist.py` on them. To try that locally, install the release extra (`pip install ".[release]"`), then run `python -m build --outdir dist` and `python scripts/check_dist.py dist --require-trove --smoke --sdist-tests`. [Releasing](docs/RELEASING.md) says how releases are made.
 
+Documentation that describes the code is checked. The release gate fails if a rejection code in `memory/` is missing from the API reference, and `tests/test_api_reference.py` checks the reference's function signatures, its code table and the test names the docs quote. If you add or change a function, a rejection code or a test that names one, update the [API reference](docs/API_REFERENCE.md) in the same pull request, and link any new page in `docs/` from the [docs index](docs/README.md).
+
 See [security](SECURITY.md) for reporting vulnerabilities.

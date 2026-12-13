@@ -2,7 +2,7 @@
 
 ## Storage
 
-One SQLite file per agent. The initializer creates identity, memories, lessons, evidence and an exact lesson index. Check constraints pin every row to Helo, and insert triggers refuse memories or lessons whose evidence reference is not Helo-issued. The opener refuses symbolic links and reparse points, opens readers in read-only query mode, and on POSIX enforces mode 0600. These are storage constraints; on Windows they need NTFS ACLs and volume encryption alongside them (see [security](../SECURITY.md)).
+One SQLite file per agent. The initializer creates identity, memories, lessons, evidence and an exact lesson index. Check constraints pin every row to Helo, and insert triggers refuse memories or lessons whose evidence reference is not Helo-issued. The opener refuses symbolic links and reparse points for the database and its parent folder, and opens readers in read-only query mode. On POSIX it creates new files with mode 0600 and refuses an existing group- or world-accessible file when it is opened read-write; a read-only open does not check the mode. These are storage constraints; on Windows they need NTFS ACLs and volume encryption alongside them (see [security](../SECURITY.md)).
 
 ## Exact retrieval
 

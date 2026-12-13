@@ -63,10 +63,36 @@ def main():
             require(declared, rel + ": no jobs found")
             for name, ok in declared.items():
                 require(ok, rel + ": job '" + name + "' does not declare its own permissions")
+    def docs_index():
+        # Every page in docs/ must be linked from docs/README.md, so no page is orphaned.
+        pages = [rel[5:] for rel in files if re.match(r"^docs/[^/]+\.md$", rel) and rel != "docs/README.md"]
+        if not pages: return
+        require("docs/README.md" in files, "docs/README.md is missing")
+        index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8-sig")
+        linked = {t.split("#")[0] for t in re.findall(r"\]\(([^\s)]+)\)", index)}
+        missing = sorted(p for p in pages if p not in linked)
+        require(not missing, "docs/README.md does not link: " + ", ".join(missing))
+    def codes():
+        # Every rejection code in memory/ must be in docs/API_REFERENCE.md, and every code listed there must exist.
+        sources = [rel for rel in files if re.match(r"^memory/[^/]+\.py$", rel)]
+        if not sources: return
+        require("docs/API_REFERENCE.md" in files, "docs/API_REFERENCE.md is missing")
+        shape = r"[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+"
+        found = set()
+        for rel in sources:
+            for node in ast.walk(ast.parse((ROOT / rel).read_text(encoding="utf-8-sig"), filename=rel)):
+                if isinstance(node, ast.Constant) and isinstance(node.value, str) and re.fullmatch(shape, node.value) and not node.value.startswith("HELO_"):
+                    found.add(node.value)
+        text = (ROOT / "docs" / "API_REFERENCE.md").read_text(encoding="utf-8-sig")
+        listed = {c for c in re.findall(r"\b(" + shape + r")\b(?!\.[A-Za-z])", text) if not c.startswith("HELO_")}
+        require(not found - listed, "Rejection code not in docs/API_REFERENCE.md: " + ", ".join(sorted(found - listed)))
+        require(not listed - found, "docs/API_REFERENCE.md lists a code that is not in memory/: " + ", ".join(sorted(listed - found)))
     check("public disclosure patterns and artifact names", scan)
     check("local Markdown link targets (anchors excluded)", links)
     check("Python AST and JSON parsing", syntax)
     check("workflow hardening: pinned actions, per-job permissions, no pull_request_target", workflows)
+    check("documentation index: every page in docs/ is linked from docs/README.md", docs_index)
+    check("rejection codes: every code in memory/ is in docs/API_REFERENCE.md and no other", codes)
     commands = [[sys.executable, "examples/learning-cycle/run.py"]]
     for cmd in commands:
         def run(cmd=cmd):

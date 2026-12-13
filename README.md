@@ -35,7 +35,7 @@ A lesson that is easy to remember but impossible to verify can make an agent les
 
 ## What is included
 
-- SQLite store with Helo-only identity constraints, evidence-reference triggers, and refusal of symbolic links, reparse points and permissive file modes.
+- SQLite store with Helo-only identity constraints, evidence-reference triggers, and refusal of symbolic links and reparse points (on POSIX, also of permissive file modes when the database is opened read-write).
 - Exact, read-only lesson retrieval over six fields; no fuzzy or semantic fallback.
 - Transactional lesson recording and feedback with duplicate, foreign-identity and replay refusal.
 - Receipt authentication: HMAC-SHA256 with key rotation, or Ed25519 against pinned public keys.
@@ -48,9 +48,13 @@ Live agent manifests, tenant endpoints, connection settings, user data, operatio
 
 ## Start here
 
+The [documentation index](docs/README.md) lists every page.
+
 - [Getting started](docs/GETTING_STARTED.md): clean-checkout commands and prerequisites.
 - [Architecture](docs/ARCHITECTURE.md): storage, retrieval, recording, feedback and trust boundaries.
-- [API and data contracts](docs/API_REFERENCE.md): functions, fields and rejection codes.
+- [Threat model](docs/THREAT_MODEL.md): what Helo defends against, what it does not, and the defects found in review that are not yet fixed.
+- [Design decisions](docs/DESIGN_DECISIONS.md): why retrieval is exact-key only, why evidence is authenticated and why learning is reversible.
+- [API and data contracts](docs/API_REFERENCE.md): every function signature, the receipt format and every rejection code, checked against the code.
 - [Learning lifecycle](docs/LEARNING_LIFECYCLE.md): the synthetic scenario and state changes.
 - [Evidence and limitations](docs/EVIDENCE_AND_LIMITATIONS.md): reproducible tests and production blockers.
 - [Front door](docs/FRONT_DOOR.md): optional secret-path, loopback-only proxy for a local MCP bridge.
@@ -58,7 +62,7 @@ Live agent manifests, tenant endpoints, connection settings, user data, operatio
 
 ## Repository map
 
-`memory/helo_memory.py` defines the store and its path and permission checks. `memory/exact_retrieval.py` performs read-only exact lookup. `memory/lean_workflow.py` records lessons and feedback. `memory/receipt_auth.py` authenticates receipts. `tests/` holds the `unittest` suites (lesson workflow, receipt authentication, and the release gate's workflow rule) and their shared fixtures, `examples/learning-cycle/` the one-command runner, `scripts/` the release gate, the distribution checker, the changelog extractor and the Windows provisioning scripts, and `frontdoor/` the optional front door and its Node tests.
+`memory/helo_memory.py` defines the store and its path and permission checks. `memory/exact_retrieval.py` performs read-only exact lookup. `memory/lean_workflow.py` records lessons and feedback. `memory/receipt_auth.py` authenticates receipts. `tests/` holds the `unittest` suites (lesson workflow, receipt authentication, the release gate's workflow and documentation rules, the packaging tools, and the checks of the API reference against the code) and their shared fixtures, `examples/learning-cycle/` the one-command runner, `scripts/` the release gate, the distribution checker, the changelog extractor and the Windows provisioning scripts, and `frontdoor/` the optional front door and its Node tests.
 
 ## Validation
 
@@ -66,11 +70,11 @@ Live agent manifests, tenant endpoints, connection settings, user data, operatio
 python scripts/release_check.py
 ```
 
-The gate parses Python, checks local documentation links and selected disclosure patterns, and runs the lesson-cycle and receipt-authentication tests. CI runs it on Windows and Ubuntu; a test matrix runs all tests under branch coverage on Python 3.11, 3.12 and 3.13 on both systems, including a run with the oldest supported `cryptography` and a run with none; a separate workflow runs the tests under unittest and under pytest with Bandit, Gitleaks and CodeQL; a front-door workflow runs the Node tests for `frontdoor/` on Node 22 and 24 on both systems. A package workflow builds the source distribution and the wheel on both systems (Python 3.11 and 3.13), checks their contents and metadata, installs the wheel in a clean environment and runs the source distribution's tests; a release workflow builds the release files from a version tag and attests their build provenance ([releasing](docs/RELEASING.md)). Run every test locally with `python -m unittest discover -s tests -v`.
+The gate parses Python, checks local documentation links and selected disclosure patterns, checks the workflow hardening rules, checks that every rejection code in `memory/` is in the API reference and every page in `docs/` is in the docs index, and runs the lesson-cycle and receipt-authentication tests. CI runs it on Windows and Ubuntu; a test matrix runs all tests under branch coverage on Python 3.11, 3.12 and 3.13 on both systems, including a run with the oldest supported `cryptography` and a run with none; a separate workflow runs the tests under unittest and under pytest with Bandit, Gitleaks and CodeQL; a front-door workflow runs the Node tests for `frontdoor/` on Node 22 and 24 on both systems. A package workflow builds the source distribution and the wheel on both systems (Python 3.11 and 3.13), checks their contents and metadata, installs the wheel in a clean environment and runs the source distribution's tests; a release workflow builds the release files from a version tag and attests their build provenance ([releasing](docs/RELEASING.md)). Run every test locally with `python -m unittest discover -s tests -v`.
 
 ## Compatibility
 
-Tested with the Helo declarative agent package 1.0.34. The agent package is versioned separately from this library.
+Used with the Helo declarative agent package 1.0.34. That use happened outside this repository and cannot be reproduced from it; see [evidence and limitations](docs/EVIDENCE_AND_LIMITATIONS.md). The agent package is versioned separately from this library.
 
 ## Relationship to ACL and AoR
 
