@@ -18,7 +18,15 @@ The receipt changed after it was signed, or was signed with a different key. Can
 
 ## UNSAFE_DATABASE_PATH or INSECURE_DATABASE_PERMISSIONS
 
-The database or its folder is a link or reparse point, or on POSIX is readable by group or others. Use a real path and mode 0600.
+Both are raised as `RuntimeError`; the workflow functions do not turn them into a rejected result. `UNSAFE_DATABASE_PATH`: the database or its folder is a symbolic link or a Windows reparse point, checked on every open. `INSECURE_DATABASE_PERMISSIONS`: on POSIX, an existing database that group or others can access was opened read-write (a read-only open does not check the mode). Use a real path and mode 0600.
+
+## DATABASE_NOT_FOUND
+
+`exact_retrieval.lookup` opens the database read-only and raises `RuntimeError` if the path does not exist. Create it first with `helo_memory.initialize(path)`. Recording to a path that does not exist behaves differently: see the next entry.
+
+## Rejected with SQLite, JSON or operating-system text instead of a code
+
+Some failures reach `error` as the text of the underlying exception: a receipt file that is missing or is not valid JSON, a `lesson_id` that is not an integer, a repeated `operation_id`, or a database that was not created with `initialize` (recording to a path that does not exist creates an empty file and is rejected with `no such table: identity`). The [API reference](API_REFERENCE.md#rejections-that-are-not-codes) lists them. They are known limitations, not codes to match on.
 
 ## Existing database initialization refused
 

@@ -14,7 +14,7 @@ These observations are not reproducible from this repository alone. Operational 
 
 ## What is now established in code
 
-Receipts are authenticated (HMAC-SHA256 with rotation, or Ed25519 with pinned public keys); a tampered or unknown-key receipt is refused. The initializer creates the complete schema. Database paths that are links, reparse points or (on POSIX) permissive are refused.
+Receipts are authenticated (HMAC-SHA256 with rotation, or Ed25519 with pinned public keys); a tampered or unknown-key receipt is refused. The initializer creates the complete schema. Database paths that are links or reparse points are refused on every open, and on POSIX a permissive existing database is refused when it is opened read-write.
 
 ## Production boundary
 

@@ -34,7 +34,7 @@ This page explains why Helo's memory behaves the way it does. Each decision name
 
 **How it is enforced.** `record_application` counts verified failures per lesson and sets the status to `suspended` at two. Retrieval only returns active lessons. A verified success is logged but does not change the lesson.
 
-**What is not provided.** The repository ships no function to reactivate a suspended lesson. Reactivation would be a deliberate operator action on the database.
+**What is not provided.** The repository ships no function to reactivate a suspended lesson. Reactivation would be a deliberate operator action on the database. A new lesson for the same key can be recorded after suspension, because the duplicate check counts only active lessons; it needs two new receipts.
 
 **Covered by.** Two verified failures suspend a lesson and it is then not returned (`tests/test_lean_workflow.py`).
 
@@ -64,7 +64,7 @@ This page explains why Helo's memory behaves the way it does. Each decision name
 
 ## 7. Fail closed
 
-**Decision.** Missing keys, unknown key ids, unsupported algorithms, malformed input, unsafe paths and permissive modes all produce a rejection. There is no "best effort" mode.
+**Decision.** Missing keys, unknown key ids, unsupported algorithms and malformed input produce a rejected result; unsafe database paths and, on POSIX, permissive modes on a read-write open raise `RuntimeError`. There is no "best effort" mode.
 
 **Where it falls short.** Fail-closed behavior is only as good as the code paths that handle the failure. The threat model lists cases where a rejection arrives as an exception or as raw error text rather than a code.
 
