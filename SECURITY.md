@@ -6,13 +6,13 @@ The example code is for synthetic testing. A caller-provided agent name or opera
 
 ## Reporting a security problem
 
-Private vulnerability reporting is **not enabled** on this repository at the time of writing, so there is no private channel to point to yet. Until there is one:
+Report a vulnerability privately with GitHub's private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability** ([direct link](https://github.com/jordanmrash/helo/security/advisories/new)). It is a repository setting, switched on in December 2026; nothing in the code enforces it. Whichever way you report:
 
 - Do **not** put the details of a vulnerability, a proof of concept, credentials, keys, tokens, real receipts or database files in a public issue.
-- Open an issue with the **Private contact request** form. It asks for no details, only that you confirm none are included. The maintainer will reply in that issue to arrange a private way to share them.
+- If you cannot use private vulnerability reporting, open an issue with the **Private contact request** form. It asks for no details, only that you confirm none are included. The maintainer will reply in that issue to arrange a private way to share them.
 - This is a one-person project with no response-time commitment. Security fixes are made on `main` and released as a new version; older versions are not patched.
 
-This file will be updated to point to GitHub's private vulnerability reporting if it is enabled.
+If the setting is ever switched off, this section will be updated; until then the form above is the fallback.
 
 ## Receipt authentication
 
