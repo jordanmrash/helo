@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,15 +7,38 @@ name = "helo-memory-reference"
 version = "0.3.0"
 description = "Isolated, evidence-gated memory and procedural-lessons reference implementation (Python/SQLite)."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Jordan Rash"}]
+keywords = ["agent-memory", "procedural-memory", "receipts", "sqlite", "ed25519", "hmac"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Database",
+    "Topic :: Security",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
 requires-python = ">=3.11"
 dependencies = ["cryptography>=44,<52"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "coverage>=7"]
+release = ["build>=1.2", "twine>=6", "trove-classifiers"]
 
 [project.urls]
-Repository = "https://github.com/jordanmrash/helo"
+Homepage = "https://github.com/jordanmrash/helo"
+Documentation = "https://github.com/jordanmrash/helo/tree/main/docs"
+Source = "https://github.com/jordanmrash/helo"
+Issues = "https://github.com/jordanmrash/helo/issues"
+Changelog = "https://github.com/jordanmrash/helo/blob/main/CHANGELOG.md"
+Security = "https://github.com/jordanmrash/helo/blob/main/SECURITY.md"
 
 [tool.setuptools]
 package-dir = {"" = "memory"}

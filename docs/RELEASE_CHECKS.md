@@ -20,11 +20,32 @@ A green result is a statement about those checks, not proof that every disclosur
 
 ## CI
 
-Five workflows run on pull requests and pushes to `main`; CodeQL also runs weekly. Each denies all token permissions by default and each job asks only for what it needs: `contents: read` for the gate, the regression, the test matrix and the front-door tests, plus `pull-requests: read` for the secret scan and `security-events: write` for CodeQL. Checkouts do not persist the token. Actions are pinned to commit hashes; Dependabot proposes updates weekly, with the action updates grouped into one pull request.
+Six workflows run on pull requests and pushes to `main`; CodeQL also runs weekly. A seventh, `release.yml`, runs when a version tag is pushed ([releasing](RELEASING.md)). Each denies all token permissions by default and each job asks only for what it needs: `contents: read` for the gate, the regression, the test matrix, the front-door tests and the package build, plus `pull-requests: read` for the secret scan and `security-events: write` for CodeQL. Checkouts do not persist the token. Actions are pinned to commit hashes; Dependabot proposes updates weekly, with the action updates grouped into one pull request.
 
-`public-depth.yml` runs this gate on Windows and Ubuntu. `security.yml` runs the regression with Bandit, Gitleaks and a generated-artifact check; `codeql.yml` adds CodeQL. `tests.yml` runs the unit tests under branch coverage on Python 3.11, 3.12 and 3.13, on Ubuntu and on Windows, and adds two jobs: one installs the oldest `cryptography` the package declares (44), the other installs no `cryptography` at all, which is the standard-library-only path. Each matrix job writes its coverage table to the job summary and fails if total coverage is below the threshold in `pyproject.toml`. Coverage is measured by coverage.py inside the job; no external coverage service is used. `frontdoor.yml` runs the Node tests for the front door on Node 22 and 24, on Ubuntu and on Windows. Inspect the pull request checks for actual results; a workflow file is not evidence that it passed. Live platform tests and outcome verification are outside CI.
+`public-depth.yml` runs this gate on Windows and Ubuntu. `security.yml` runs the regression with Bandit, Gitleaks and a generated-artifact check; `codeql.yml` adds CodeQL. `tests.yml` runs the unit tests under branch coverage on Python 3.11, 3.12 and 3.13, on Ubuntu and on Windows, and adds two jobs: one installs the oldest `cryptography` the package declares (44), the other installs no `cryptography` at all, which is the standard-library-only path. Each matrix job writes its coverage table to the job summary and fails if total coverage is below the threshold in `pyproject.toml`. Coverage is measured by coverage.py inside the job; no external coverage service is used. `frontdoor.yml` runs the Node tests for the front door on Node 22 and 24, on Ubuntu and on Windows. `package.yml` builds the source distribution and the wheel on Ubuntu and on Windows with Python 3.11 and 3.13 and runs `scripts/check_dist.py` on them (see Packaging below). Inspect the pull request checks for actual results; a workflow file is not evidence that it passed. Live platform tests and outcome verification are outside CI.
+
+## Packaging
+
+`scripts/check_dist.py` checks the files that `python -m build` produces. `package.yml` runs it on every pull request and push, and `release.yml` runs it before a release. It checks that:
+
+- there is exactly one wheel and one source distribution, named for the version in `pyproject.toml`;
+- the wheel holds exactly the four declared modules and its metadata, and nothing else;
+- no member of either file looks like a database, key, log or secret file, or has an absolute path or a `..` in it;
+- the source distribution holds the sources, tests, docs, workflows, licence and changelog, so that its own tests can run;
+- the wheel's metadata matches `pyproject.toml` (name, version, Python requirement, licence expression, classifiers, project URLs and dependency range), includes a long description and carries no e-mail address;
+- every classifier is a valid trove classifier (the package workflow requires `trove-classifiers` to be installed, so this check cannot be skipped there);
+- on a release, the tag is `v` plus the package version and `CHANGELOG.md` has a section for it.
+
+With `--smoke` it also installs the wheel into a fresh virtual environment, without `PYTHONPATH` or pip install-location settings, and from another directory imports the four modules from the installed copy, initializes a database, and verifies one signed receipt and rejects a tampered one. With `--sdist-tests` it unpacks the source distribution and runs its tests. `twine check --strict` also runs on both files.
+
+`tests/test_packaging_tools.py` tests the static checks on synthetic wheels and source distributions: a database file, a key file, a test file in the wheel, an unsafe path, a version or dependency mismatch, an e-mail address, a missing file in the source distribution, a wrong tag and a changelog without the version are each shown to be refused. The install and source-distribution-test steps need network access and are exercised by `package.yml`, not by unit tests.
+
+`MANIFEST.in` decides what the source distribution contains. Setuptools also adds a generated `setup.cfg` and an egg-info folder to it, which the checker allows.
 
 ## Not configured
 
 - **Dependency review on pull requests.** GitHub's dependency-review action needs the repository's dependency graph. When this was checked in December 2026, the graph's API returned `403 Forbidden` and the SBOM endpoint `404`, so the check would fail rather than report. Enabling the dependency graph is a repository setting, not a code change.
 - **Hash-pinned Python dependencies.** `cryptography` is constrained to a version range, not pinned to hashes.
+- **Pinned build tools.** `build`, `twine`, `trove-classifiers` and setuptools are installed at their latest versions in CI. A release's provenance attestation records the workflow run, not those versions.
+- **Reproducible builds.** Two builds of the same commit are not compared.
+- **Publishing to PyPI.** Nothing is published. [Releasing](RELEASING.md) says what that would need.

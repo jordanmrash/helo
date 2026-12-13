@@ -20,4 +20,6 @@ Describe the problem, the changed files, the command you ran and what it printed
 
 Use fictional fixtures only. Keep databases, keys, conversations, operation records, tenant settings and machine-specific paths out of the repository. The release gate checks selected patterns only; review your diff yourself.
 
+Packaging changes (`pyproject.toml`, `MANIFEST.in`) are checked in CI: the package workflow builds the source distribution and the wheel and runs `scripts/check_dist.py` on them. To try that locally, install the release extra (`pip install ".[release]"`), then run `python -m build --outdir dist` and `python scripts/check_dist.py dist --require-trove --smoke --sdist-tests`. [Releasing](docs/RELEASING.md) says how releases are made.
+
 See [security](SECURITY.md) for reporting vulnerabilities.
