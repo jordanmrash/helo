@@ -1,0 +1,76 @@
+# Threat model
+
+This page says what Helo's code defends against, what it does not, which controls have an automated check today, and which defects were found in review and are not yet fixed. It describes the library in `memory/` and the optional front door in `frontdoor/`. It is a reference implementation, not a hardened service; the [README](../README.md) and [evidence and limitations](EVIDENCE_AND_LIMITATIONS.md) say what is not included.
+
+Statements about checks are about this repository at the time of writing. A control marked "no automated check" is implemented, but nothing in CI would notice if it broke.
+
+## What is being protected
+
+| Asset | Why it matters |
+|---|---|
+| The SQLite database of lessons, memories and evidence | Lessons change what an agent does. A wrong or planted lesson changes behavior. |
+| Evidence receipts | They are the only thing that lets a lesson be written. |
+| Receipt keys (HMAC secret, Ed25519 public keys) | The HMAC secret can forge receipts. Public keys pin who may sign. |
+| The front-door secret (if the front door is used) | Whoever has the secret path can reach the local bridge behind it. |
+
+## Trust boundaries
+
+1. **The calling code is trusted.** It chooses the database path and the receipt root, and it can call every function. Helo does not defend against its own caller.
+2. **Receipt files are not trusted until authenticated.** They are read from a caller-supplied root, parsed as JSON, and verified before any field is used.
+3. **The environment is trusted to hold keys.** Keys come only from environment variables. Anything that can set them can make any receipt valid.
+4. **The database file is trusted storage with guard rails.** Schema constraints and triggers stop accidental or foreign writes through the API. They do not stop someone who can open the file directly.
+5. **The front door is a separate, optional boundary** between a network and a local bridge. See [the front door](FRONT_DOOR.md).
+
+## Controls and how they are backed
+
+| # | Threat | Control | Where | Automated check today |
+|---|---|---|---|---|
+| T1 | An altered or forged receipt is accepted | Receipt authentication (HMAC-SHA256 or Ed25519) over canonical JSON; fail closed | `memory/receipt_auth.py` | A tampered HMAC receipt is refused (`tests/test_lean_workflow.py`). Ed25519 verification, a tampered Ed25519 receipt, and HMAC key rotation are checked in `tests/test_security_controls.py`. No check for an unknown signing key, an unsupported algorithm, or a missing or short HMAC key. |
+| T2 | A receipt from another agent identity is used as evidence | `authenticated_agent_id` and `identity_verified_by` must match (`AGENT_IDENTITY_UNVERIFIED`) | `memory/lean_workflow.py` | Yes, `tests/test_lean_workflow.py` |
+| T3 | A receipt path outside the receipt root | Path must resolve under the root and end in `.json` (`FOREIGN_PATH`) | `memory/lean_workflow.py` | No automated check |
+| T4 | A failed, timed-out or incomplete operation is used as evidence | Status, exit code, timeout flag and required fields are checked | `memory/lean_workflow.py` | No automated check |
+| T5 | The same lesson is written twice | `DUPLICATE_LESSON` | `memory/lean_workflow.py` | Yes |
+| T6 | An operation is replayed | The operation id is the primary key of the application log; one operation cannot be both the failure and the correction (`SAME_OPERATION`) | `memory/lean_workflow.py` | A replayed feedback operation is refused (`tests/test_lean_workflow.py`); it is refused with raw database error text (see limitation L2). No check for `SAME_OPERATION`. |
+| T7 | Writes reach the default database | Writes are refused unless the caller supplies a database and a receipt root, and the database is not the default path (`PRODUCTION_WRITES_DISABLED`) | `memory/lean_workflow.py` | Partly: a write with no database supplied is refused |
+| T8 | Another agent's records end up in the database | A single-row identity table, `CHECK (agent = 'helo')` on every table, triggers requiring an evidence reference with the `helo:` prefix, and a check before each write (`FOREIGN_DATABASE`) | `memory/helo_memory.py`, `memory/lean_workflow.py` | No automated check |
+| T9 | The database path is a symbolic link or Windows reparse point | The path and its parent are rejected (`UNSAFE_DATABASE_PATH`) | `memory/helo_memory.py` | Symbolic links on POSIX, and only where the test can create one. Windows reparse points: no check. |
+| T10 | The database file is readable by other users | On POSIX the file is created with mode 0600 and an existing group- or world-accessible file is refused (`INSECURE_DATABASE_PERMISSIONS`) | `memory/helo_memory.py` | Yes, on POSIX only. The library does not enforce anything on Windows. |
+| T11 | Retrieval returns a fuzzy or ambiguous match | Lookup requires all six key fields to match exactly, at most one active lesson, and a valid evidence hash; otherwise it returns nothing | `memory/exact_retrieval.py` | An exact hit and a miss after suspension are checked. No check that ambiguity or a hash mismatch returns nothing. |
+| T12 | A wrong lesson keeps being applied | Two verified failures suspend the lesson; suspended lessons are never returned | `memory/lean_workflow.py` | Yes |
+| T13 | Stored evidence is changed after the fact | The evidence payload's SHA-256 is checked on every lookup | `memory/exact_retrieval.py` | No automated check. Anyone who can write the file can change the payload and its hash together. |
+| T14 | SQL injection | Values are bound parameters; the one dynamically built `WHERE` clause uses column names from a fixed constant | `memory/*.py` | Review only. CI runs Bandit at high severity and high confidence only. |
+| T15 | Secrets or private data are committed | The release gate scans tracked files for forbidden artifact names and selected patterns; Gitleaks runs in CI; GitHub secret scanning and push protection are enabled on the repository | `scripts/release_check.py`, CI | The gate and Gitleaks run on every push and pull request. The gate's scanner is deliberately narrow ([release checks](RELEASE_CHECKS.md)). |
+| T16 | Someone reaches the local bridge through the front door | Secret path, loopback-only listener, request size limit, bounded error logging | `frontdoor/frontdoor.mjs` | No automated check |
+
+## What Helo does not defend against
+
+- **A compromised host or runtime identity.** Whoever can run as the Helo identity can open the database, read the environment keys, and write anything.
+- **A holder of the HMAC secret.** HMAC proves possession of a shared key, so anyone with it can forge receipts. Ed25519 with pinned public keys removes that, because the verifier never holds a signing key.
+- **Whether the receipts are true.** A valid receipt proves who produced it, not that the reported correction happened. `verified_correction` is a label supplied by the caller's own pipeline. This is why autonomous production activation stays disabled.
+- **Confidentiality of the database at rest.** Nothing is encrypted. Use disk encryption or an encrypted database, as described in [SECURITY.md](../SECURITY.md).
+- **Denial of service.** There is no rate limiting. Query fields are limited to 256 characters.
+- **Concurrent writers beyond SQLite's own locking.** Writes use `BEGIN IMMEDIATE`; there is no other coordination.
+- **Multi-tenant use.** The schema is built around one agent identity.
+- **A malicious caller.** See trust boundary 1.
+- **Supply-chain compromise beyond what CI checks.** GitHub Actions are referenced by version tag and are not yet pinned to commit hashes, and no build provenance is published.
+
+## Known limitations found in review, not yet fixed
+
+Each was reproduced against the code on `main`. They are listed here so a reader does not have to find them.
+
+- **L1. A non-object receipt can raise instead of being rejected.** A receipt file that is valid JSON but not an object (for example `[]`) makes `receipt_auth.verify` raise `AttributeError`. `record_lesson` and `record_application` do not catch it, so the caller gets an exception rather than `REJECTED`.
+- **L2. The `error` field is not a closed set of codes.** Some rejections return raw exception text, including SQLite constraint messages and operating-system messages that contain absolute file paths.
+- **L3. The read-only open does not quote the database path.** It builds a SQLite URI from the path as given. In review, a lookup on a path containing `#` did not open the requested file: SQLite treated the `#` as the start of a URI fragment, created a new empty file named after the part before it, and failed with `no such table: lesson_index`. So for such paths the read-only guarantee does not hold, and the lookup writes a file.
+- **L4. Read-back checks use `assert`.** The two read-back verifications in `memory/lean_workflow.py` are removed when Python runs with `-O`. Do not run Helo with `-O`.
+- **L5. Canonical JSON accepts `NaN` and `Infinity`,** which are not valid JSON. Signer and verifier agree on the bytes, so this is not an authentication bypass, but it is nonstandard.
+- **L6. Windows protections are scripts, not code.** The library does not read the DPAPI key file that `scripts/new-protected-receipt-key.ps1` creates. `scripts/protect-windows-storage.ps1` runs `icacls /verify`, which checks that an ACL is well formed rather than who can access the file. Neither script is exercised by CI.
+- **L7. The default database path is next to the module file.** After `pip install` that is inside the Python installation. Writes to it are refused by design, so real use needs an explicit path.
+- **L8. Dead code.** In `memory/receipt_auth.py`, the check for `RECEIPT_SIGNING_KEY_UNKNOWN` inside the `except` branch can never run, because that error is raised before the `try`.
+
+## Maintainership
+
+The repository has one maintainer and no required independent review. [SECURITY.md](../SECURITY.md) says exactly what branch protection does require and why code-review scoring tools will rate it low.
+
+## Reporting
+
+Follow [SECURITY.md](../SECURITY.md). Do not put vulnerability details in a public issue.

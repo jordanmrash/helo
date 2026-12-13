@@ -4,7 +4,15 @@ Never commit real tenant configuration, identities, credentials, tokens, user co
 
 The example code is for synthetic testing. A caller-provided agent name or operation status does not establish authenticated provenance.
 
-Report security concerns privately to the repository owner. Do not post credentials in issues.
+## Reporting a security problem
+
+Private vulnerability reporting is **not enabled** on this repository at the time of writing, so there is no private channel to point to yet. Until there is one:
+
+- Do **not** put the details of a vulnerability, a proof of concept, credentials, keys, tokens, real receipts or database files in a public issue.
+- Open an issue with the **Private contact request** form. It asks for no details, only that you confirm none are included. The maintainer will reply in that issue to arrange a private way to share them.
+- This is a one-person project with no response-time commitment. Security fixes are made on `main` and released as a new version; older versions are not patched.
+
+This file will be updated to point to GitHub's private vulnerability reporting if it is enabled.
 
 ## Receipt authentication
 
@@ -20,4 +28,25 @@ Windows deployments must additionally restrict the database directory and file t
 
 ## Implemented deployment controls
 
-Receipts support Ed25519 signatures with pinned public keys in HELO_RECEIPT_ED25519_PUBLIC_KEYS_JSON. Helo never needs the private signing key. HMAC deployments support rotation through HELO_RECEIPT_HMAC_KEYS_JSON and signing_key_id. scripts/new-protected-receipt-key.ps1 creates a machine-scoped DPAPI-protected key file with restricted ACLs. scripts/protect-windows-storage.ps1 provisions and verifies NTFS ACLs for a dedicated service identity. GitHub Actions run regression, Bandit, Gitleaks, generated-artifact rejection, and CodeQL. Repository policy requires protected main, pull requests, approving review, passing checks, resolved conversations, no force pushes, no deletion, and signed commits.
+Receipts support Ed25519 signatures with pinned public keys in HELO_RECEIPT_ED25519_PUBLIC_KEYS_JSON. Helo never needs the private signing key. HMAC deployments support rotation through HELO_RECEIPT_HMAC_KEYS_JSON and signing_key_id. scripts/new-protected-receipt-key.ps1 creates a machine-scoped DPAPI-protected key file with restricted ACLs; the library does not read that file, so a deployment must load the key into the environment variables named above. scripts/protect-windows-storage.ps1 sets NTFS ACLs for a dedicated service identity and then runs `icacls /verify`, which checks that the ACL is well formed; it does not report effective access, so confirm that separately. Neither script is exercised by the repository's CI. GitHub Actions run regression, Bandit, Gitleaks, generated-artifact rejection, and CodeQL. What the branch protection on `main` does and does not require is described under [Maintainership and review](#maintainership-and-review).
+
+## Maintainership and review
+
+This is a one-person project. Changes reach `main` through pull requests, but there is no independent human reviewer. Read from the repository's branch protection settings in December 2026, `main` requires:
+
+- pull requests (no direct pushes), including for administrators;
+- the `test` and `analyze` status checks to pass, on a branch that is up to date with `main`;
+- resolved review conversations;
+- signed commits (verified signatures);
+- linear history;
+- no force pushes and no branch deletion.
+
+It does **not** require an approving review. The required number of approving reviews is 0, because GitHub does not let an author approve their own pull request and there is no second maintainer. Tools that score code review, for example the OpenSSF Scorecard Code-Review check, will therefore rate this repository low on that point. That is a real limitation and the repository does not work around it. The compensating controls are automated and signed rather than independent: required CI, verified signatures, and a public history of every change. They are repository settings that the owner can change, not something the code enforces.
+
+## History
+
+The ten oldest commits (2026-10-26 to 2026-11-18) are shown by GitHub as not verified: seven are unsigned and three are signed with a key GitHub does not associate with the account that owns this repository. History is not rewritten, so they remain. Every commit since 2026-12-03 is verified.
+
+## Known limitations and the threat model
+
+[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) lists what Helo defends against, what it does not, which controls have an automated check today, and the defects found in review that are not yet fixed. [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) explains why retrieval is exact-key only and why learning is reversible.

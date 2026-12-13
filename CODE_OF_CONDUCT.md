@@ -26,6 +26,6 @@ The maintainer may edit or remove comments, close or lock issues and pull reques
 
 ## Raising a concern
 
-If you want to raise a conduct concern, open an issue that says only that you have one, with no details, and the maintainer will arrange a way to discuss it. You can also use GitHub's own tools: *Report content* on a comment, or report the account. Those reports are handled by GitHub, not by this project.
+If you want to raise a conduct concern, open an issue with the **Private contact request** form and choose "Conduct concern". It asks for no details, and the maintainer will arrange a way to discuss it. You can also use GitHub's own tools: *Report content* on a comment, or report the account. Those reports are handled by GitHub, not by this project.
 
 There is no response-time commitment: this is a best-effort, one-person project.

@@ -1,0 +1,31 @@
+name: Private contact request
+description: Ask the maintainer for a private way to report a security or conduct concern. Include no details.
+title: '[private contact request] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Do not describe the vulnerability or the concern here, and do not include credentials, keys, tokens, real receipts, database files or personal data.
+        The maintainer will reply in this issue to arrange a private way to share the details. This is a one-person project with no response-time commitment.
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options:
+        - Security vulnerability
+        - Conduct concern
+        - Other private matter
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component (name only, optional)
+      description: For example receipt authentication, database opening, or the front door. No details.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: This issue contains no details of the vulnerability or concern, and no credentials or personal data.
+          required: true
