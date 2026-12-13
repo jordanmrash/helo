@@ -55,7 +55,7 @@ Statements about checks are about this repository at the time of writing. A cont
 - **Concurrent writers beyond SQLite's own locking.** Writes use `BEGIN IMMEDIATE`; there is no other coordination.
 - **Multi-tenant use.** The schema is built around one agent identity.
 - **A malicious caller.** See trust boundary 1.
-- **Supply-chain compromise beyond what CI checks.** GitHub Actions are pinned to full commit hashes with the version in a comment, and the release gate fails if one is not. A pinned hash stops a moved tag; it does not stop a compromised release that was pinned on purpose. The Python dependency (`cryptography`) is held to a version range, not to hashes. No dependency review runs on pull requests, because GitHub's dependency graph is not available for this repository. Build provenance is attested for v0.4.0, one release so far; releases up to v0.3.0 were made by hand and carry no files and no provenance. Build tool versions are not pinned.
+- **Supply-chain compromise beyond what CI checks.** GitHub Actions are pinned to full commit hashes with the version in a comment, and the release gate fails if one is not. A pinned hash stops a moved tag; it does not stop a compromised release that was pinned on purpose. The Python dependency (`cryptography`) is held to a version range, not to hashes. A dependency review runs on pull requests but looks only at changes to declared dependencies (see [release checks](RELEASE_CHECKS.md)). Build provenance is attested for v0.4.0, one release so far; releases up to v0.3.0 were made by hand and carry no files and no provenance. Build tool versions are not pinned.
 
 ## Known limitations found in review, not yet fixed
 
