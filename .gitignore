@@ -13,6 +13,9 @@ __pycache__/
 .coverage
 .coverage.*
 htmlcov/
+dist/
+build/
+*.egg-info/
 logs/
 secrets/
 operation-records/

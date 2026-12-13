@@ -1,0 +1,9 @@
+include LICENSE README.md CHANGELOG.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md SUPPORT.md
+include .editorconfig .gitattributes .gitignore
+recursive-include .github *.yml *.md CODEOWNERS
+recursive-include docs *.md
+recursive-include examples *.py *.md
+recursive-include tests *.py
+recursive-include scripts *.py *.ps1
+recursive-include frontdoor *.mjs
+global-exclude __pycache__ *.py[cod] *.sqlite3 *.db

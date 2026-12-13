@@ -54,11 +54,11 @@ Live agent manifests, tenant endpoints, connection settings, user data, operatio
 - [Learning lifecycle](docs/LEARNING_LIFECYCLE.md): the synthetic scenario and state changes.
 - [Evidence and limitations](docs/EVIDENCE_AND_LIMITATIONS.md): reproducible tests and production blockers.
 - [Front door](docs/FRONT_DOOR.md): optional secret-path, loopback-only proxy for a local MCP bridge.
-- [Troubleshooting](docs/TROUBLESHOOTING.md), [roadmap](docs/ROADMAP.md) and [release checks](docs/RELEASE_CHECKS.md).
+- [Troubleshooting](docs/TROUBLESHOOTING.md), [roadmap](docs/ROADMAP.md), [release checks](docs/RELEASE_CHECKS.md) and [releasing](docs/RELEASING.md).
 
 ## Repository map
 
-`memory/helo_memory.py` defines the store and its path and permission checks. `memory/exact_retrieval.py` performs read-only exact lookup. `memory/lean_workflow.py` records lessons and feedback. `memory/receipt_auth.py` authenticates receipts. `tests/` holds the `unittest` suites (lesson workflow, receipt authentication, and the release gate's workflow rule) and their shared fixtures, `examples/learning-cycle/` the one-command runner, `scripts/` the release gate and Windows provisioning scripts, and `frontdoor/` the optional front door and its Node tests.
+`memory/helo_memory.py` defines the store and its path and permission checks. `memory/exact_retrieval.py` performs read-only exact lookup. `memory/lean_workflow.py` records lessons and feedback. `memory/receipt_auth.py` authenticates receipts. `tests/` holds the `unittest` suites (lesson workflow, receipt authentication, and the release gate's workflow rule) and their shared fixtures, `examples/learning-cycle/` the one-command runner, `scripts/` the release gate, the distribution checker, the changelog extractor and the Windows provisioning scripts, and `frontdoor/` the optional front door and its Node tests.
 
 ## Validation
 
@@ -66,7 +66,7 @@ Live agent manifests, tenant endpoints, connection settings, user data, operatio
 python scripts/release_check.py
 ```
 
-The gate parses Python, checks local documentation links and selected disclosure patterns, and runs the lesson-cycle and receipt-authentication tests. CI runs it on Windows and Ubuntu; a test matrix runs all tests under branch coverage on Python 3.11, 3.12 and 3.13 on both systems, including a run with the oldest supported `cryptography` and a run with none; a separate workflow runs the tests under unittest and under pytest with Bandit, Gitleaks and CodeQL; a front-door workflow runs the Node tests for `frontdoor/` on Node 22 and 24 on both systems. Run every test locally with `python -m unittest discover -s tests -v`.
+The gate parses Python, checks local documentation links and selected disclosure patterns, and runs the lesson-cycle and receipt-authentication tests. CI runs it on Windows and Ubuntu; a test matrix runs all tests under branch coverage on Python 3.11, 3.12 and 3.13 on both systems, including a run with the oldest supported `cryptography` and a run with none; a separate workflow runs the tests under unittest and under pytest with Bandit, Gitleaks and CodeQL; a front-door workflow runs the Node tests for `frontdoor/` on Node 22 and 24 on both systems. A package workflow builds the source distribution and the wheel on both systems (Python 3.11 and 3.13), checks their contents and metadata, installs the wheel in a clean environment and runs the source distribution's tests; a release workflow builds the release files from a version tag and attests their build provenance ([releasing](docs/RELEASING.md)). Run every test locally with `python -m unittest discover -s tests -v`.
 
 ## Compatibility
 
