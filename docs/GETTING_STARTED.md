@@ -12,26 +12,23 @@ python examples/learning-cycle/run.py
 python scripts/release_check.py
 ```
 
-`pip install .` adds one dependency, `cryptography`, used only for Ed25519 receipts. Without it the lesson cycle still runs on the standard library and the Ed25519 suite is reported as skipped. The runner sets the module search path itself; no environment-wide PYTHONPATH change is needed.
+`pip install .` adds one dependency, `cryptography`, used only for Ed25519 receipts. Without it the lesson cycle still runs on the standard library and the Ed25519 tests are reported as skipped. The runner sets the module search path itself; no environment-wide PYTHONPATH change is needed.
 
-## Direct regression run
+## Running the tests
 
-On PowerShell:
-
-```powershell
-$env:PYTHONPATH="memory"
-python tests/test_lean_workflow.py
-python tests/test_security_controls.py
-```
-
-On macOS/Linux:
+The tests are `unittest` test cases and need only the Python standard library. From the repository root:
 
 ```sh
-PYTHONPATH=memory python3 tests/test_lean_workflow.py
-python3 tests/test_security_controls.py
+python -m unittest discover -s tests -v
 ```
 
-Each test prints named aggregate outcomes and exits nonzero if an assertion fails. Wording about production refers to the isolated test guard, not inspection of an actual production database.
+The same command works on PowerShell, macOS and Linux; no `PYTHONPATH` setting is needed, because the tests add `memory/` to the module path themselves. Because the tests are ordinary `unittest.TestCase` classes, pytest can also collect them (`pip install pytest`, then `python -m pytest`); CI runs both.
+
+The Ed25519 tests need the `cryptography` package (`pip install .`) and are reported as skipped without it. Two tests (the POSIX file-mode refusal, and the symbolic-link refusal where a link cannot be created) are also reported as skipped where they do not apply, so a skip is visible instead of passing silently.
+
+`tests/test_release_check.py` tests the release gate's workflow rule by running the gate inside throwaway repositories; it needs `git` on the path.
+
+Test wording about production refers to the isolated test guard, not inspection of an actual production database.
 
 ## Before integrating
 

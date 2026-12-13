@@ -8,7 +8,11 @@ Run `python scripts/release_check.py` from the repository root after `pip instal
 - Markdown: existence of relative link targets, excluding fragment anchors and external URLs.
 - Source: Python AST and JSON parsing.
 - Workflows (`.github/workflows/`): every external action is pinned to a full 40-character commit hash with the version in a comment, every job declares its own `permissions`, and no workflow uses the `pull_request_target` trigger. These are text checks, not a workflow linter; they do not judge whether the permissions a job asks for are the right ones.
-- Runtime: the lesson-cycle regression and the receipt-authentication regression.
+- Runtime: `examples/learning-cycle/run.py`, which runs the lesson-workflow and receipt-authentication tests.
+
+## Tests
+
+`python -m unittest discover -s tests -v` runs every test, with the standard library alone (the Ed25519 tests are skipped without `cryptography`). The tests are `unittest` test cases, so `python -m pytest` collects them too; CI runs both. `tests/test_release_check.py` tests the workflow rule above: it builds throwaway repositories, runs the gate in them, and checks that an unpinned action, a hash without a version comment, an abbreviated hash, a job without permissions, a `pull_request_target` trigger and a workflow with no jobs are refused, that local `./` actions are allowed, and that this repository's own workflows pass. It does not test the gate's other checks.
 
 A green result is a statement about those checks, not proof that every disclosure pattern is absent. The scanner is deliberately narrow; it does not replace manual review.
 
