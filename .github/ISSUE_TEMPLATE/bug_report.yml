@@ -1,0 +1,58 @@
+name: Bug report
+description: The code behaves differently from the documentation or from a test.
+title: '[bug] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic data only. Do not paste credentials, keys, tokens, real receipts, database files or logs.
+        For a security problem, do not file a public issue; read SECURITY.md first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you run, and what did you see?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+      description: Name the document or test that led you to expect it.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Smallest synthetic reproduction
+      description: Commands or a short script that reproduce it with synthetic data.
+    validations:
+      required: true
+  - type: input
+    id: rejection-code
+    attributes:
+      label: Rejection code or error text
+      description: The exact code (see docs/API_REFERENCE.md) or the error message.
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      placeholder: '3.11.9'
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: cryptography-version
+    attributes:
+      label: cryptography version
+      description: Write 'not installed' if it is not.
