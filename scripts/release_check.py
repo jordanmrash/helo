@@ -35,9 +35,38 @@ def main():
             p = ROOT / rel
             if p.suffix == ".py": ast.parse(p.read_text(encoding="utf-8-sig"), filename=rel)
             if p.suffix == ".json": json.loads(p.read_text(encoding="utf-8-sig"))
+    def workflows():
+        # Hardening rules for GitHub Actions workflows. Text based, so the gate stays standard library only.
+        # 1. every external action is pinned to a full commit hash and the version is in a comment;
+        # 2. every job declares its own permissions;
+        # 3. no pull_request_target trigger.
+        pinned = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+?)@([0-9a-f]{40})\s+#\s*v\d")
+        for rel in files:
+            if not re.match(r"^\.github/workflows/[^/]+\.ya?ml$", rel): continue
+            lines = (ROOT / rel).read_text(encoding="utf-8-sig").splitlines()
+            for number, line in enumerate(lines, 1):
+                code = line.split("#")[0]
+                require("pull_request_target" not in code, rel + ":" + str(number) + " uses the pull_request_target trigger")
+                m = re.match(r"^\s*(?:-\s+)?uses:\s*(\S+)", line)
+                if not m or m.group(1).startswith(("./", "docker://")): continue
+                require(pinned.match(line), rel + ":" + str(number) + " action is not pinned to a 40-character commit hash with a version comment")
+            jobs = None
+            current = None
+            declared = {}
+            for line in lines:
+                if re.match(r"^jobs:\s*$", line): jobs = True; continue
+                if jobs and re.match(r"^\S", line) and not line.startswith("#"): jobs = False
+                if not jobs: continue
+                m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line)
+                if m: current = m.group(1); declared[current] = False; continue
+                if current and re.match(r"^    permissions:", line): declared[current] = True
+            require(declared, rel + ": no jobs found")
+            for name, ok in declared.items():
+                require(ok, rel + ": job '" + name + "' does not declare its own permissions")
     check("public disclosure patterns and artifact names", scan)
     check("local Markdown link targets (anchors excluded)", links)
     check("Python AST and JSON parsing", syntax)
+    check("workflow hardening: pinned actions, per-job permissions, no pull_request_target", workflows)
     commands = [[sys.executable, "examples/learning-cycle/run.py"]]
     for cmd in commands:
         def run(cmd=cmd):

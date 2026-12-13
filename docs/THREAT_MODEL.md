@@ -41,6 +41,7 @@ Statements about checks are about this repository at the time of writing. A cont
 | T14 | SQL injection | Values are bound parameters; the one dynamically built `WHERE` clause uses column names from a fixed constant | `memory/*.py` | Review only. CI runs Bandit at high severity and high confidence only. |
 | T15 | Secrets or private data are committed | The release gate scans tracked files for forbidden artifact names and selected patterns; Gitleaks runs in CI; GitHub secret scanning and push protection are enabled on the repository | `scripts/release_check.py`, CI | The gate and Gitleaks run on every push and pull request. The gate's scanner is deliberately narrow ([release checks](RELEASE_CHECKS.md)). |
 | T16 | Someone reaches the local bridge through the front door | Secret path, loopback-only listener, request size limit, bounded error logging | `frontdoor/frontdoor.mjs` | No automated check |
+| T17 | A workflow is changed to use an unpinned action, broader token permissions or `pull_request_target` | Release-gate rule: actions pinned to commit hashes with a version comment, every job declares permissions, no `pull_request_target` (see [release checks](RELEASE_CHECKS.md)) | `scripts/release_check.py` | The rule runs on every push and pull request and passes on the current workflows. The rule's own failure cases are not yet covered by a test in the repository. |
 
 ## What Helo does not defend against
 
@@ -52,7 +53,7 @@ Statements about checks are about this repository at the time of writing. A cont
 - **Concurrent writers beyond SQLite's own locking.** Writes use `BEGIN IMMEDIATE`; there is no other coordination.
 - **Multi-tenant use.** The schema is built around one agent identity.
 - **A malicious caller.** See trust boundary 1.
-- **Supply-chain compromise beyond what CI checks.** GitHub Actions are referenced by version tag and are not yet pinned to commit hashes, and no build provenance is published.
+- **Supply-chain compromise beyond what CI checks.** GitHub Actions are pinned to full commit hashes with the version in a comment, and the release gate fails if one is not. A pinned hash stops a moved tag; it does not stop a compromised release that was pinned on purpose. The Python dependency (`cryptography`) is held to a version range, not to hashes. No dependency review runs on pull requests, because GitHub's dependency graph is not available for this repository. No build provenance is published.
 
 ## Known limitations found in review, not yet fixed
 

@@ -7,10 +7,18 @@ Run `python scripts/release_check.py` from the repository root after `pip instal
 - Tracked and non-ignored files: forbidden database, key, log and secret artifact names, plus selected user-path, tunnel and credential patterns.
 - Markdown: existence of relative link targets, excluding fragment anchors and external URLs.
 - Source: Python AST and JSON parsing.
+- Workflows (`.github/workflows/`): every external action is pinned to a full 40-character commit hash with the version in a comment, every job declares its own `permissions`, and no workflow uses the `pull_request_target` trigger. These are text checks, not a workflow linter; they do not judge whether the permissions a job asks for are the right ones.
 - Runtime: the lesson-cycle regression and the receipt-authentication regression.
 
 A green result is a statement about those checks, not proof that every disclosure pattern is absent. The scanner is deliberately narrow; it does not replace manual review.
 
 ## CI
 
-Two workflows run on every push and pull request. `public-depth.yml` runs this gate on Windows and Ubuntu. `security.yml` runs the regression with Bandit, Gitleaks and a generated-artifact check; `codeql.yml` adds CodeQL. Inspect the pull request checks for actual results; a workflow file is not evidence that it passed. Live platform tests and outcome verification are outside CI.
+Three workflows run on pull requests and pushes to `main`; CodeQL also runs weekly. Each denies all token permissions by default and each job asks only for what it needs: `contents: read` for the gate and the regression, plus `pull-requests: read` for the secret scan and `security-events: write` for CodeQL. Checkouts do not persist the token. Actions are pinned to commit hashes; Dependabot proposes updates weekly, with the action updates grouped into one pull request.
+
+`public-depth.yml` runs this gate on Windows and Ubuntu. `security.yml` runs the regression with Bandit, Gitleaks and a generated-artifact check; `codeql.yml` adds CodeQL. Inspect the pull request checks for actual results; a workflow file is not evidence that it passed. Live platform tests and outcome verification are outside CI.
+
+## Not configured
+
+- **Dependency review on pull requests.** GitHub's dependency-review action needs the repository's dependency graph. When this was checked in December 2026, the graph's API returned `403 Forbidden` and the SBOM endpoint `404`, so the check would fail rather than report. Enabling the dependency graph is a repository setting, not a code change.
+- **Hash-pinned Python dependencies.** `cryptography` is constrained to a version range, not pinned to hashes.
