@@ -40,6 +40,7 @@ A lesson that is easy to remember but impossible to verify can make an agent les
 - Transactional lesson recording and feedback with duplicate, foreign-identity and replay refusal.
 - Receipt authentication: HMAC-SHA256 with key rotation, or Ed25519 against pinned public keys.
 - Windows provisioning scripts for a DPAPI-protected key file and NTFS ACLs.
+- An optional [front door](docs/FRONT_DOOR.md) (`frontdoor/frontdoor.mjs`): a loopback-only proxy that forwards only a secret path to a local MCP bridge.
 
 ## What is not included
 
@@ -52,11 +53,12 @@ Live agent manifests, tenant endpoints, connection settings, user data, operatio
 - [API and data contracts](docs/API_REFERENCE.md): functions, fields and rejection codes.
 - [Learning lifecycle](docs/LEARNING_LIFECYCLE.md): the synthetic scenario and state changes.
 - [Evidence and limitations](docs/EVIDENCE_AND_LIMITATIONS.md): reproducible tests and production blockers.
+- [Front door](docs/FRONT_DOOR.md): optional secret-path, loopback-only proxy for a local MCP bridge.
 - [Troubleshooting](docs/TROUBLESHOOTING.md), [roadmap](docs/ROADMAP.md) and [release checks](docs/RELEASE_CHECKS.md).
 
 ## Repository map
 
-`memory/helo_memory.py` defines the store and its path and permission checks. `memory/exact_retrieval.py` performs read-only exact lookup. `memory/lean_workflow.py` records lessons and feedback. `memory/receipt_auth.py` authenticates receipts. `tests/` holds the two regression suites, `examples/learning-cycle/` the one-command runner, and `scripts/` the release gate and Windows provisioning scripts.
+`memory/helo_memory.py` defines the store and its path and permission checks. `memory/exact_retrieval.py` performs read-only exact lookup. `memory/lean_workflow.py` records lessons and feedback. `memory/receipt_auth.py` authenticates receipts. `tests/` holds the two regression suites, `examples/learning-cycle/` the one-command runner, `scripts/` the release gate and Windows provisioning scripts, and `frontdoor/` the optional front door.
 
 ## Validation
 
@@ -65,6 +67,10 @@ python scripts/release_check.py
 ```
 
 The gate parses Python, checks local documentation links and selected disclosure patterns, and runs both regression suites. CI runs it on Windows and Ubuntu; a separate workflow runs the tests with Bandit, Gitleaks and CodeQL.
+
+## Compatibility
+
+Tested with the Helo declarative agent package 1.0.34. The agent package is versioned separately from this library.
 
 ## Relationship to ACL and AoR
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 - 2026-12-12
+
+- Add `frontdoor/frontdoor.mjs`: optional secret-path front door for a local MCP bridge. Loopback-only listener; forwards only `/mcp/<secret>`; constant-time path check; 1 MB body cap; transparent header forwarding; secret never logged.
+- Add `docs/FRONT_DOOR.md`: design, remote-reachability boundary and known logging limitation, in general terms.
+- README: front door entries and a compatibility note (tested with Helo agent package 1.0.34). No changes to the memory modules.
+
 ## 0.2.0 - 2026-12-03
 
 First tagged release of the public tree.
