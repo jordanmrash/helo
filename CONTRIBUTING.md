@@ -10,7 +10,7 @@ python -m unittest discover -s tests -v
 python scripts/release_check.py
 ```
 
-A change to recording, retrieval, feedback or receipt authentication needs both an accepted and a refused synthetic case in `tests/`, written as `unittest` test cases (see `tests/helo_support.py` for the shared fixtures). Keep test data in temporary directories; never point a test at a real database. CI also runs the tests under branch coverage on Python 3.11 to 3.13 on Ubuntu and Windows and fails if coverage drops below the threshold in `pyproject.toml`. To check locally, install the dev extra (`pip install ".[dev]"`), then run `python -m coverage run -m unittest discover -s tests` followed by `python -m coverage report`.
+A change to recording, retrieval, feedback or receipt authentication needs both an accepted and a refused synthetic case in `tests/`, written as `unittest` test cases (see `tests/helo_support.py` for the shared fixtures). Keep test data in temporary directories; never point a test at a real database. CI also runs the tests under branch coverage on Python 3.11 to 3.13 on Ubuntu and Windows and fails if coverage drops below the threshold in `pyproject.toml`. To check locally, install the dev extra (`pip install ".[dev]"`), then run `python -m coverage run -m unittest discover -s tests` followed by `python -m coverage report`. A change to `frontdoor/` must also pass its Node tests (Node 22 or newer): `node --test --test-reporter=spec frontdoor/tests/frontdoor.test.mjs`.
 
 ## Pull requests
 
