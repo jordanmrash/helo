@@ -1,0 +1,6 @@
+# Stable line endings keep hashes and signed commits reproducible across platforms.
+* text=auto eol=lf
+
+# Databases and receipts must never be committed; mark databases binary so they are never diffed as text.
+*.sqlite3 binary
+*.db binary

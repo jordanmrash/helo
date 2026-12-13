@@ -1,0 +1,37 @@
+name: Feature request
+description: Propose a change or an addition.
+title: '[feature] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a small reference implementation with deliberate limits (see the README, docs/EVIDENCE_AND_LIMITATIONS.md and docs/ROADMAP.md).
+        Proposals that keep those limits are easiest to accept.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you change?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: dropdown
+    id: security-impact
+    attributes:
+      label: Effect on the security model
+      description: How would this change what Helo accepts, trusts or stores?
+      options:
+        - No change
+        - Tightens a check
+        - Loosens a check or widens what is trusted
+        - Not sure
+    validations:
+      required: true
