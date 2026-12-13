@@ -2,7 +2,7 @@
 
 ## Reproducible public evidence
 
-Run `python examples/learning-cycle/run.py` or `python scripts/release_check.py`. Both suites use isolated data; neither tests a live Microsoft 365 agent.
+Run `python -m unittest discover -s tests -v` for every test, `python examples/learning-cycle/run.py` for the lesson-workflow and receipt-authentication tests alone, or `python scripts/release_check.py` for the release gate. All of them use isolated, synthetic data; none tests a live Microsoft 365 agent.
 
 ## Previously observed outside this repository
 

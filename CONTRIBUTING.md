@@ -6,10 +6,11 @@ Helo is a small reference implementation. Contributions should keep it small, ex
 
 ```sh
 pip install .
+python -m unittest discover -s tests -v
 python scripts/release_check.py
 ```
 
-A change to recording, retrieval, feedback or receipt authentication needs both an accepted and a refused synthetic case in `tests/`. Keep test data in temporary directories; never point a test at a real database.
+A change to recording, retrieval, feedback or receipt authentication needs both an accepted and a refused synthetic case in `tests/`, written as `unittest` test cases (see `tests/helo_support.py` for the shared fixtures). Keep test data in temporary directories; never point a test at a real database.
 
 ## Pull requests
 

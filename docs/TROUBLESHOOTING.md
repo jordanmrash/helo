@@ -2,7 +2,7 @@
 
 ## ModuleNotFoundError: helo_memory, receipt_auth
 
-Use `python examples/learning-cycle/run.py`. The runner supplies the memory module path without changing the shell environment. Direct test invocation needs the PYTHONPATH commands in [getting started](GETTING_STARTED.md).
+Use `python examples/learning-cycle/run.py`. The runner supplies the memory module path without changing the shell environment. To run the tests directly, use `python -m unittest discover -s tests -v` from the repository root; no `PYTHONPATH` setting is needed (see [getting started](GETTING_STARTED.md)).
 
 ## ModuleNotFoundError: cryptography
 

@@ -9,6 +9,7 @@
 .env*
 __pycache__/
 *.pyc
+.pytest_cache/
 logs/
 secrets/
 operation-records/
