@@ -2,7 +2,7 @@
 
 ## Public reference, not agent installation
 
-Use Python 3.11 and a fresh checkout. No tenant, tunnel, connector or signed-in browser is required for the synthetic run. This checkout does not install a live declarative agent.
+Use Python 3.11 or newer (CI tests 3.11, 3.12 and 3.13) and a fresh checkout. No tenant, tunnel, connector or signed-in browser is required for the synthetic run. This checkout does not install a live declarative agent.
 
 ## One-command run
 
@@ -29,6 +29,16 @@ The Ed25519 tests need the `cryptography` package (`pip install .`) and are repo
 `tests/test_release_check.py` tests the release gate's workflow rule by running the gate inside throwaway repositories; it needs `git` on the path.
 
 Test wording about production refers to the isolated test guard, not inspection of an actual production database.
+
+## Measuring coverage
+
+```sh
+pip install ".[dev]"
+python -m coverage run -m unittest discover -s tests
+python -m coverage report
+```
+
+Coverage is measured on branches as well as statements, over `memory/` only; the settings are in `pyproject.toml`. `report` fails if the total is below the threshold set there. The figure depends on the platform: the POSIX file-mode test, and the symbolic-link test where a link cannot be created, are skipped, and the lines they exercise then count as not covered. CI prints the table for each Python version and operating system in the job summary.
 
 ## Before integrating
 
